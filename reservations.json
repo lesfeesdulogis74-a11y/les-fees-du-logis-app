@@ -1,0 +1,22 @@
+app.post("/reserver", (req, res) => {
+  const { nom, email, date } = req.body;
+
+  let reservations = [];
+  const filePath = path.join(__dirname, "reservations.json");
+
+  if (fs.existsSync(filePath)) {
+    const data = fs.readFileSync(filePath, "utf-8");
+    reservations = JSON.parse(data);
+  }
+
+  // Générer un numéro unique de réservation
+  const numero = Math.floor(100000 + Math.random() * 900000);
+
+  // Enregistrer la réservation
+  const nouvelleReservation = { nom, email, date, numero };
+  reservations.push(nouvelleReservation);
+  fs.writeFileSync(filePath, JSON.stringify(reservations, null, 2));
+
+  // Afficher une belle page de confirmation
+  res.render("confirmation", { reservation: nouvelleReservation });
+});
